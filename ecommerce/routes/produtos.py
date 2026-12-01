@@ -276,7 +276,11 @@ def produtos_registrar(app):
 
         cursor.execute(""" SELECT Id, Nome, Descricao, Preco, Imagem
                             FROM Produtos
-                            WHERE CategoriaId = ?
+                            WHERE
+                              CategoriaId = ?
+                              AND
+                              Estoque > 0
+
                             """, (categoria_id,))
 
         produtos = cursor.fetchall()

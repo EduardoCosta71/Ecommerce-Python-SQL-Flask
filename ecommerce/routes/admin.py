@@ -72,7 +72,7 @@ def admin_registrar(app):
         
         cursor.execute("""SELECT Id, Nome, Descricao, Preco, Imagem, Estoque, EmPromocao, PrecoPromocional
                           FROM Produtos
-                          WHERE Estoque > 0""")
+                          """)
         
         produtos = cursor.fetchall()
         
