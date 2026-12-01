@@ -22,15 +22,15 @@ def carrinho_registrar(app):
 
             cursor.execute("""
                 SELECT
-                IC.Id,
-                P.Nome,
-                P.Descricao,
-                P.Preco AS PrecoOriginal,
-                P.EmPromocao,
-                P.PrecoPromocional,
+                    IC.Id,
+                    P.Nome,
+                    P.Descricao,
+                    P.Preco AS PrecoOriginal,
+                    P.EmPromocao,
+                    P.PrecoPromocional,
 
                 CASE
-                    WHEN P.PrecoPromocional = 1 
+                    WHEN P.EmPromocao = 1 
                         AND P.PrecoPromocional IS NOT NULL
                         AND P.PrecoPromocional > 0
                         AND P.PrecoPromocional < P.Preco

@@ -16,19 +16,58 @@ def pedidos_registrar(app):
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        cursor.execute(""" SELECT
+        cursor.execute("""
+
+            SELECT
                    IC.Id,
                    P.Id,
                    P.Nome,
-                   P.Preco,
-                   P.Imagem,
-                   IC.Quantidade,
-                   (P.Preco * IC.Quantidade) AS Subtotal
+                   P.Preco AS PrecoOriginal,
+                   P.EmPromocao,
+                   P.PrecoPromocional,
+                   
+
+                   CASE 
+
+                        WHEN P.EmPromocao = 1
+
+                            AND P.PrecoPromocional IS NOT NULL
+                            AND P.PrecoPromocional > 0
+                            AND P.PrecoPromocional < P.Preco
+
+                        THEN P.PrecoPromocional
+                        ELSE P.Preco
+
+                    END AS Preco,
+
+                    P.Imagem,
+                    IC.Quantidade,
+
+                    (
+
+                    CASE
+
+                        WHEN P.EmPromocao = 1
+                        
+                            AND P.PrecoPromocional IS NOT NULL
+                            AND P.PrecoPromocional > 0
+                            AND P.PrecoPromocional < P.Preco
+                        
+                        THEN P.PrecoPromocional
+                        ELSE P.Preco
+
+                    END * IC.Quantidade
+    
+                )AS Subtotal
+                   
                 FROM ItensCarrinho IC
+
                 INNER JOIN Produtos P 
                 ON IC.ProdutoId = P.Id
+
                 INNER JOIN Carrinhos C
                 ON IC.CarrinhoId = C.Id
+
                 WHERE C.UsuarioId = ?
                 """, (usuario_id,))
     
@@ -105,13 +144,38 @@ def pedidos_registrar(app):
         cursor = conn.cursor()
 
         #Busca os itens do carrinho
-        cursor.execute(""" SELECT IC.ProdutoId, IC.Quantidade, P.Preco, P.Estoque
-                            FROM ItensCarrinho IC
-                            INNER JOIN Carrinhos C
-                            ON  IC.CarrinhoId = C.Id
-                            INNER JOIN Produtos P
-                            ON IC.ProdutoId = P.Id
-                            WHERE C.UsuarioId = ? """, (usuario_id, ))
+        cursor.execute(""" 
+            
+            SELECT
+                
+                IC.ProdutoId,
+                IC.Quantidade,
+                P.Preco,
+                P.PrecoPromocional,
+                P.EmPromocao,
+                P.Estoque,
+
+                CASE
+                    WHEN P.EmPromocao = 1
+
+                        AND P.PrecoPromocional IS NOT NULL
+                        AND P.PrecoPromocional > 0
+                        AND P.PrecoPromocional < P.Preco
+
+                    THEN P.PrecoPromocional
+                    ELSE P.Preco
+
+                END AS PrecoFinal
+
+                FROM ItensCarrinho IC
+
+                    INNER JOIN Carrinhos C
+                    ON  IC.CarrinhoId = C.Id
+
+                    INNER JOIN Produtos P
+                    ON IC.ProdutoId = P.Id
+
+            WHERE C.UsuarioId = ? """, (usuario_id, ))
 
         itens = cursor.fetchall()
 
@@ -132,7 +196,7 @@ def pedidos_registrar(app):
         valor_total = 0
 
         for item in itens:
-             valor_total += item.Preco * item.Quantidade
+             valor_total += item.PrecoFinal * item.Quantidade
 
 
         #Criar pedido
@@ -156,7 +220,7 @@ def pedidos_registrar(app):
 
              cursor.execute(""" INSERT INTO ItensPedidos
                                 (PedidoId, ProdutoId, Quantidade, PrecoUnitario)
-                                VALUES (?, ?, ?, ?)""", (pedido_id, item.ProdutoId, item.Quantidade, item.Preco))
+                                VALUES (?, ?, ?, ?)""", (pedido_id, item.ProdutoId, item.Quantidade, item.PrecoFinal))
 
              cursor.execute(""" UPDATE Produtos
                                 SET Estoque = Estoque - ?
@@ -182,65 +246,8 @@ def pedidos_registrar(app):
          return render_template("checkout/sucesso.html")
 
 
-    #Rota para ver pedidos.
-    @app.route('/meus_pedidos')
-    def meus_pedidos():
-
-        if 'usuario_id' not in session:
-
-                    return redirect(url_for('usuarios'))
-
-        usuario_id = session['usuario_id']
-
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        cursor.execute(""" SELECT
-                    Id, DataPedido, ValorTotal, Status
-                    FROM Pedidos
-                    WHERE UsuarioId = ?
-                    ORDER BY DataPedido DESC""", (usuario_id,))
-
-        pedidos = cursor.fetchall()
-
-        conn.close()
-
-        return render_template("pedidos/meus_pedidos.html", pedidos=pedidos)
-        
-
-            
-
-    @app.route('/pedido/<int:pedido_id>')
-    def detalhes_pedido(pedido_id):
-
-        if 'usuario_id' not in session:
-            return redirect(url_for('usuarios'))
-
-        usuario_id = session['usuario_id']
-
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        cursor.execute("""
-        SELECT
-            P.Nome,
-            P.Imagem,
-            IP.Quantidade,
-            IP.PrecoUnitario,
-            (IP.Quantidade * IP.PrecoUnitario) AS Subtotal
-        FROM ItensPedidos IP
-        INNER JOIN Produtos P
-            ON IP.ProdutoId = P.Id
-        WHERE IP.PedidoId = ?
-    """, (pedido_id,))
-
-        itens = cursor.fetchall()
-
-        conn.close()
-
-        return render_template("pedidos/detalhes_pedidos.html", itens=itens, pedido_id=pedido_id)
 
 
 
 
-        
+ 

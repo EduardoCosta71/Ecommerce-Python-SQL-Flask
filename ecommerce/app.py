@@ -21,6 +21,7 @@ from routes.contato import contato_registrar
 from routes.api_cep import api_cep_registrar
 from routes.recuperar_senha import recuperar_senha_registrar
 from routes.promocoes import promocoes_registrar
+from routes.meus_pedidos import meus_pedidos_registrar
 
 app.secret_key = os.getenv("SECRET_KEY")
 load_dotenv()  # Carrega as variáveis de ambiente do arquivo .env
@@ -36,6 +37,7 @@ perfil_registrar(app)
 api_cep_registrar(app)
 recuperar_senha_registrar(app)
 promocoes_registrar(app)
+meus_pedidos_registrar(app)
 
 
 
