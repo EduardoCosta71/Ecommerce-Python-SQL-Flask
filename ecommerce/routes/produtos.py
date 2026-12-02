@@ -107,7 +107,7 @@ def produtos_registrar(app):
             conn = get_db_connection()
             cursor = conn.cursor()
 
-            cursor.execute('INSERT INTO Produtos (Nome, Descricao, Preco, Estoque, Imagem, CategoriaId ) VALUES (?, ?, ?, ?, ?, ?)',
+            cursor.execute('INSERT INTO Produtos (Nome, Descricao, Preco, Estoque, Imagem, CategoriaId ) VALUES (?, ?, ?, ?, ?, ?) WHERE Estoque > 0',
                            (nome, descricao, preco, estoque, nome_imagem, categoriaId))
             
             conn.commit()
@@ -134,7 +134,7 @@ def produtos_registrar(app):
     
     
     
-    #Rota responsavel por atualizar os produtos cadastrados do vendedor. "atualizar.html"
+    #Rota responsavel por atualizar os produtos cadastrados do vendedor. "atualizar.html" ADMIN
     @app.route('/atualizar_produtos/<int:produto_id>', methods=['GET', 'POST'])
     def atualizar_produtos(produto_id):
 
@@ -146,8 +146,16 @@ def produtos_registrar(app):
             nome = request.form['nome']
             descricao = request.form['descricao']
             preco = request.form['preco']
-            estoque = request.form['estoque']
+            estoque = int(request.form['estoque'])
             categoriaId = request.form['categoriaId']
+
+            if estoque < 0:
+
+                conn.close()
+
+                flash("O estoque não pode ser negativo.")
+                
+                return redirect(url_for('atualizar_produtos', produto_id=produto_id))
 
             imagem = request.files['imagem']
 
@@ -173,6 +181,8 @@ def produtos_registrar(app):
                 caminho_imagem = os.path.join(pasta_uploads, nome_imagem)
 
                 imagem.save(caminho_imagem)
+
+        
 
         # Atualiza o produto
             cursor.execute("""
@@ -290,7 +300,7 @@ def produtos_registrar(app):
         return render_template('/produtos/produtos_categoria.html', produtos=produtos)
     
 
-    #==================PESQUISA DE PRODUTOS=================================================================================
+    #================== PESQUISA DE PRODUTOS =================================================================================
 
     #Rota para pesquisar produtos
     @app.route('/pesquisar', methods=['GET'])
@@ -342,7 +352,6 @@ def produtos_registrar(app):
 
             parametros.append('%' + query + '%')
             parametros.append('%' + query + '%')
-
 
     # FILTRO POR CATEGORIA
 

@@ -140,6 +140,7 @@ def admin_registrar(app):
 
         return render_template("admin/pedidos_detalhes.html", itens=itens, pedido_id=pedido_id, status_pedido=pedido.Status, valor_total=pedido.ValorTotal)
     
+    
 
     #Rota para finalizar um pedido no admin, para o admin poder finalizar os pedidos feitos pelos clientes.
     @app.route('/finalizar_pedido_admin/<int:pedido_id>', methods=['POST'])
@@ -165,15 +166,22 @@ def admin_registrar(app):
         cursor = conn.cursor()
 
         cursor.execute("""
-                        SELECT
+                    SELECT
+                    
                         C.Id,
                         C.Nome,
                         COUNT(P.Id) AS QuantidadeProdutos
-                        FROM Categorias C
-                        LEFT JOIN Produtos P
+
+                    FROM Categorias C
+                    LEFT JOIN Produtos P
+
                         ON P.CategoriaId = C.Id
-                        GROUP BY C.Id, C.Nome
-                        ORDER BY C.Nome
+                        AND P.Estoque > 0
+
+                    GROUP BY C.Id, C.Nome
+                    ORDER BY C.Nome
+
+                     
                     """)
 
         categorias = cursor.fetchall()
@@ -185,7 +193,7 @@ def admin_registrar(app):
     
                 
 
-    #Responsavel por listar categorias por id 
+    #Responsavel por listar categorias por id em ADM
     @app.route('/produtos_categorias_admin/<int:categoria_id>/produtos')
     def produtos_categoria_admin(categoria_id):
 
@@ -195,7 +203,8 @@ def admin_registrar(app):
         cursor.execute("""
         SELECT Id, Nome, Descricao, Preco, Imagem
         FROM Produtos
-        WHERE CategoriaId = ?
+        WHERE CategoriaId = ? 
+        AND Estoque > 0
         """, (categoria_id,))
 
         produtos = cursor.fetchall()
