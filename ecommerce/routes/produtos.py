@@ -154,7 +154,7 @@ def produtos_registrar(app):
                 conn.close()
 
                 flash("O estoque não pode ser negativo.")
-                
+
                 return redirect(url_for('atualizar_produtos', produto_id=produto_id))
 
             imagem = request.files['imagem']
@@ -333,8 +333,9 @@ def produtos_registrar(app):
 
         LEFT JOIN Categorias c
             ON p.CategoriaId = c.Id
+           
 
-        WHERE 1 = 1
+        WHERE 1 = 1 AND p.Estoque > 0
     """
 
         parametros = []

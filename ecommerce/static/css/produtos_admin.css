@@ -10,28 +10,6 @@
 
 
 /* =====================================================
-   TOPO
-===================================================== */
-
-.topo-produtos {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 40px;
-}
-
-.topo-produtos h2 {
-    font-size: 32px;
-    color: #1e293b;
-    margin-bottom: 5px;
-}
-
-.topo-produtos p {
-    color: #64748b;
-}
-
-
-/* =====================================================
    BOTÃO NOVO PRODUTO
 ===================================================== */
 
@@ -379,6 +357,177 @@
     color: #64748b;
     font-size: 13px;
 }
+
+
+
+
+/* =====================================================
+   CABEÇALHO DOS PRODUTOS
+===================================================== */
+
+.topo-produtos {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-bottom: 40px;
+}
+
+.cabecalho-produtos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.cabecalho-produtos h2 {
+    margin: 0 0 8px;
+}
+
+.cabecalho-produtos p {
+    margin: 0;
+}
+
+/* =====================================================
+   PESQUISA E FILTROS
+===================================================== */
+
+.controles-produtos {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+}
+
+/* PESQUISA */
+
+.pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+}
+
+.pesquisa input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 16px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+
+    outline: none;
+    box-sizing: border-box;
+}
+
+.pesquisa input:focus {
+    border-color: #2563eb;
+}
+
+/* FILTROS */
+
+.filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.filtros select {
+    height: 46px;
+    min-width: 160px;
+    padding: 0 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    color: #475569;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+
+    cursor: pointer;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* BOTÕES */
+
+.pesquisa button,
+.btn-filtrar {
+    height: 46px;
+    padding: 0 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.3s;
+    white-space: nowrap;
+}
+
+.pesquisa button:hover,
+.btn-filtrar:hover {
+    background: #1d4ed8;
+}
+
+/* =====================================================
+   RESPONSIVIDADE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .controles-produtos {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros {
+        width: 100%;
+    }
+
+    .filtros select {
+        flex: 1;
+        min-width: 0;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .cabecalho-produtos {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pesquisa,
+    .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pesquisa input,
+    .pesquisa button,
+    .filtros select,
+    .btn-filtrar {
+        width: 100%;
+    }
+
+}
+
 
 
 

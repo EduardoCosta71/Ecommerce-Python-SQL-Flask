@@ -54,18 +54,71 @@
 
     <main class="conteudo">
 
-        <header class="topo-produtos">
+        
+<header class="topo-produtos">
 
-            <div>
-                <h2>Produtos</h2>
-                <p>Gerencie os produtos cadastrados na DuTech.</p>
-            </div>
+    <!-- CABEÇALHO -->
+    <div class="cabecalho-produtos">
 
-            <a href="/produtos/cadastrar" class="btn-novo">
-                + Novo Produto
-            </a>
+        <div>
+            <h2>Produtos</h2>
+            <p>Gerencie os produtos cadastrados na DuTech.</p>
+        </div>
 
-        </header>
+        <a href="/produtos/cadastrar" class="btn-novo">
+            + Novo Produto
+        </a>
+
+    </div>
+
+    <!-- PESQUISA E FILTROS -->
+    <div class="controles-produtos">
+
+        <form class="pesquisa" action="/pesquisar_produtos_admin" method="get">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Pesquisar produtos..."
+                required
+            >
+
+            <button type="submit">Buscar</button>
+
+        </form>
+
+        <form class="filtros" action="/pesquisar_produtos_admin" method="GET">
+
+            <select name="categoria">
+
+                <option value="">Todas categorias</option>
+                <option value="1">Notebooks</option>
+                <option value="2">Celulares</option>
+                <option value="3">Monitores</option>
+                <option value="4">Periféricos</option>
+                <option value="5">Componentes</option>
+
+            </select>
+
+            <select name="ordenar">
+
+                <option value="">Ordenar por</option>
+                <option value="menor_preco">Menor preço</option>
+                <option value="maior_preco">Maior preço</option>
+                <option value="mais_vendidos">Mais vendidos</option>
+
+            </select>
+
+            <button type="submit" class="btn-filtrar">
+                Filtrar
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+
 
         <!-- LISTAGEM DE PRODUTOS -->
 
