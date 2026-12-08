@@ -314,7 +314,7 @@ def admin_registrar(app):
         cursor = conn.cursor()
 
         cursor.execute("""
-        SELECT Id, Nome, Descricao, Preco, Imagem
+        SELECT Id, Nome, Descricao, Preco, Imagem, Estoque
         FROM Produtos
         WHERE CategoriaId = ? 
         AND Estoque > 0
