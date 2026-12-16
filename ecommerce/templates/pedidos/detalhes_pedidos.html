@@ -24,6 +24,38 @@
 
     </div>
 
+    <div class="status-pedido">
+
+    <h2>Acompanhamento do pedido</h2>
+
+    <p>
+        Status atual:
+        <strong>{{ status_pedido }}</strong>
+    </p>
+
+    {% if status_pedido in ['Pendente', 'Preparando pedido'] %}
+
+        <form
+            action="{{ url_for('cancelar_pedido', pedido_id=pedido_id) }}"
+            method="POST"
+            onsubmit="return confirm('Tem certeza que deseja cancelar este pedido?');">
+
+            <button type="submit" class="btn-cancelar">
+                Cancelar pedido
+            </button>
+
+        </form>
+
+    {% elif status_pedido == 'Cancelado' %}
+
+        <p>Este pedido foi cancelado.</p>
+
+    {% endif %}
+
+</div>
+
+
+
     <div class="lista-produtos">
 
         {% for item in itens %}
