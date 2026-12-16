@@ -252,58 +252,106 @@
 
         </section>
 
+
 <section class="acoes-pedido">
 
+    <div class="informacao-acao">
+
+        <h3>Acompanhamento do pedido</h3>
+
+        <p>
+            Status atual:
+            <strong>{{ status_pedido }}</strong>
+        </p>
+
+    </div>
+
     {% if status_pedido == 'Pendente' %}
-
-        <div class="informacao-acao">
-
-            <h3>
-                Finalizar pedido
-            </h3>
-
-            <p>
-                Confirme que o pedido foi processado.
-            </p>
-
-        </div>
 
         <form
             action="{{ url_for('finalizar_pedido_admin', pedido_id=pedido_id) }}"
             method="POST"
-            onsubmit="return confirm('Deseja realmente finalizar este pedido?');">
+            onsubmit="return confirm('Deseja iniciar a preparação deste pedido?');">
 
-            <button
-                type="submit"
-                class="btn-finalizar">
+            <input
+                type="hidden"
+                name="status"
+                value="Preparando pedido"
+            >
 
-                Finalizar pedido
-
+            <button type="submit" class="btn-finalizar">
+                Iniciar preparação
             </button>
 
         </form>
 
-    {% else %}
+    {% elif status_pedido == 'Preparando pedido' %}
 
-        <div class="informacao-acao">
+        <form
+            action="{{ url_for('finalizar_pedido_admin', pedido_id=pedido_id) }}"
+            method="POST"
+            onsubmit="return confirm('Confirma que o pedido foi despachado?');">
 
-            <h3>
-                Pedido finalizado
-            </h3>
+            <input
+                type="hidden"
+                name="status"
+                value="Pedido Despachado"
+            >
 
-            <p>
-                Este pedido já foi concluído com sucesso.
-            </p>
+            <button type="submit" class="btn-finalizar">
+                Despachar pedido
+            </button>
 
-        </div>
+        </form>
+
+    {% elif status_pedido == 'Enviado' %}
+
+        <form
+            action="{{ url_for('finalizar_pedido_admin', pedido_id=pedido_id) }}"
+            method="POST"
+            onsubmit="return confirm('Confirma que o pedido saiu para entrega?');">
+
+            <input
+                type="hidden"
+                name="status"
+                value="Saiu para entrega"
+            >
+
+            <button type="submit" class="btn-finalizar">
+                Saiu para entrega
+            </button>
+
+        </form>
+
+    {% elif status_pedido == 'Saiu para entrega' %}
+
+        <form
+            action="{{ url_for('finalizar_pedido_admin', pedido_id=pedido_id) }}"
+            method="POST"
+            onsubmit="return confirm('Confirma que o pedido foi entregue?');">
+
+            <input
+                type="hidden"
+                name="status"
+                value="Concluído"
+            >
+
+            <button type="submit" class="btn-finalizar">
+                Confirmar entrega
+            </button>
+
+        </form>
+
+    {% elif status_pedido == 'Concluído' %}
 
         <span class="pedido-finalizado">
-            ✓ Finalizado
+            ✓ Pedido concluído
         </span>
 
     {% endif %}
 
 </section>
+
         
 
     </main>

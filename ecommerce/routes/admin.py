@@ -259,10 +259,41 @@ def admin_registrar(app):
     @app.route('/finalizar_pedido_admin/<int:pedido_id>', methods=['POST'])
     def finalizar_pedido_admin(pedido_id):
 
+        novo_status = request.form.get('status')
+
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        cursor.execute(""" UPDATE Pedidos SET Status = 'Finalizado' WHERE Id = ? """, (pedido_id,))
+        cursor.execute("""SELECT Status 
+                        FROM Pedidos
+                        WHERE Id = ?""", (pedido_id,))
+
+        pedido = cursor.fetchone()
+
+        if pedido is None:
+
+            conn.close()
+
+            return redirect(url_for('pedidos_admin'))
+
+        #mapeamento das transições de status
+        transicoes = { 
+            
+            'Pendente': 'Preparando pedido',
+            'Preparando pedido': 'Pedido Despachado',
+            'Enviado': 'Saiu para entrega',
+            'Saiu para entrega': 'Concluído'
+        }
+
+        proximo_status = transicoes.get(pedido.Status)
+
+        if novo_status != proximo_status:
+            
+            conn.close()
+
+            return redirect(url_for('pedido_admin_detalhes', pedido_id=pedido_id))
+
+        cursor.execute(""" UPDATE Pedidos SET Status = ? WHERE Id = ? """, (novo_status, pedido_id))
 
         conn.commit()
         conn.close()

@@ -5,8 +5,6 @@ import re
 import os
 
 
-
-
 #Iniciação Flask
 app = Flask(__name__)
 
